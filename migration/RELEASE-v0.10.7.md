@@ -55,10 +55,12 @@ Before upgrading, retain the values you installed with, the previous chart packa
 `helm rollback` restores the previous chart and values; no database migration is part of this
 release.
 
-From the repository root, upgrade using the source chart with the complete values file you
-installed with:
+From the repository root, restore the locked chart dependencies (they are not committed), then
+upgrade using the source chart with the complete values file you installed with:
 
 ```bash
+helm dependency build ./charts/featbit
+
 helm upgrade featbit ./charts/featbit \
   --namespace featbit \
   -f your-values.yaml
