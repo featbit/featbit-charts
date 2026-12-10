@@ -34,3 +34,6 @@ featbit-local-without-das-values.yaml
 # TLS certificates and private keys
 *.crt
 *.key
+
+# Claude Code skill junctions (source of truth: .agents/skills)
+.claude/skills/
