@@ -19,8 +19,10 @@ Application features, bug fixes and security changes are covered in the
   Server `appsettings.json` changes.
 - **MongoDB 4.4 or later is required.** Before upgrading, upgrade an older external MongoDB, or an
   Azure Cosmos DB for MongoDB account running in 4.2 compatibility mode, configured through
-  `externalMongodb`. The bundled MongoDB (`mongodb.enabled`, chart `0.6.3`) runs MongoDB 7.0.5 and
-  is not affected. PostgreSQL installations are not affected.
+  `externalMongodb`. The bundled MongoDB (`mongodb.enabled`, chart `0.6.3`) runs MongoDB 7.0.5 by
+  default and is not affected unless `mongodb.image.tag` selects an earlier version; if you set that
+  override, make sure it selects 4.4 or later before upgrading. PostgreSQL installations are not
+  affected.
 - **JSON Patch on flags and segments is restricted to supported fields**
   ([featbit/featbit#1132](https://github.com/featbit/featbit/pull/1132)). Scripts that archive or
   restore flags or segments through JSON Patch must call the dedicated archive and restore API
@@ -40,6 +42,32 @@ Application features, bug fixes and security changes are covered in the
 - Do not upgrade with `--reuse-values` alone: it keeps chart 0.10.6's default image tags, so the
   UI/API/ELS pods stay on `6.1.3`. Pass all the values you installed with instead, or add
   `--set ui.image.tag=6.1.4 --set api.image.tag=6.1.4 --set els.image.tag=6.1.4`.
+  `global.azure.images.<ui|api|els>` takes precedence over `<ui|api|els>.image.tag`, so Azure
+  Marketplace installs that set `global.azure.images` must instead add
+  `--set global.azure.images.ui.tag=6.1.4 --set global.azure.images.api.tag=6.1.4 --set global.azure.images.els.tag=6.1.4`.
+  Use these flags only for installs that already set the full `global.azure.images` entries: a
+  partial entry (a tag without `registry` and `image`) breaks the image reference.
+
+## Upgrade
+
+Before upgrading, retain the values you installed with, the previous chart package (chart
+`0.10.6`) and verified database backups, so you can restore the release if the upgrade fails.
+`helm rollback` restores the previous chart and values; no database migration is part of this
+release.
+
+From the repository root, upgrade using the source chart with the complete values file you
+installed with:
+
+```bash
+helm upgrade featbit ./charts/featbit \
+  --namespace featbit \
+  -f your-values.yaml
+```
+
+For a published package, run `helm repo update featbit` and confirm
+`helm show chart featbit/featbit --version 0.10.7` reports app version `6.1.4`.
+Only after confirming availability, replace `./charts/featbit` in the command
+above with `featbit/featbit --version 0.10.7`.
 
 ## Upstream changes that do not affect this chart
 
