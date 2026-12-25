@@ -23,7 +23,7 @@ operations or publication.
 - [ ] Update exactly the three core application tags: `ui.image.tag`, `api.image.tag`, `els.image.tag`.
 - [ ] Synchronize explicit application tags in current public examples and version assertions in existing tests.
 - [ ] Review local pins and reused values without copying private settings into public files.
-- [ ] Document required schema migrations, removed/changed configuration and upstream evidence.
+- [ ] Document required schema migrations and removed/changed configuration, for ops readers only.
 - [ ] Update the root README and affected existing example READMEs; preserve historical release guides.
 - [ ] Run appropriate offline Helm checks and inspect rendered images, VERSION and metadata.
 - [ ] Record actual runtime/migration results when testing is authorized, or leave them explicitly pending.
@@ -106,9 +106,25 @@ records.
 Include the source/target chart and application versions, affected values and
 environment variables, applicable incremental schema scripts, configured database
 targets, upgrade commands, verification limits and recovery prerequisites. If no
-schema change is required, say so with evidence. Do not invent example DDL,
+schema change is required, say so in one line. Do not invent example DDL,
 backward compatibility, SDK minimum versions, migration timings or successful
 execution results.
+
+Write release notes and README upgrade entries for DevOps, ops and Kubernetes users.
+Keep a line only if the reader must do, decide or check something because of it:
+
+- Leave out library or protocol changes that need no action, app bug-fix details (the
+  linked FeatBit release covers them), upstream diff evidence and test-file changes.
+  Report those findings to the maintainer instead.
+- When a change could look like it needs an infrastructure upgrade but does not, leave
+  it out rather than explaining it.
+- Do not mention the Azure Marketplace example, `global.azure.images` or
+  `tests/helm/marketplace-images.sh`; they are for FeatBit's own Marketplace offering.
+  Still update their image tags and assertions with every release.
+- Do not list example pin updates. "Update the UI/API/ELS images to X" is enough.
+
+[RELEASE-v0.10.8.md](../../../migration/RELEASE-v0.10.8.md) is the model for a release
+with no required migration.
 
 Preserve these initialization/migration distinctions:
 
@@ -205,7 +221,8 @@ The final release review should confirm:
 - Chart/app metadata and the three default image tags match the chosen versions.
 - Current example pins and relevant image assertions match; infrastructure changes
   are intentional and dependencies remain locked.
-- Migration/configuration instructions cite actual sources, distinguish empty
+- Migration/configuration instructions match actual sources, contain only what ops
+  users need, leave out Azure Marketplace, distinguish empty
   initialization from existing-data migration and use actual database settings.
 - Offline checks pass; target-version runtime/migration evidence is passed or
   clearly pending, with no claim that rendering proves execution.

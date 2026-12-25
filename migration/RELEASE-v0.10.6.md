@@ -7,8 +7,7 @@ Application features, bug fixes and security changes are covered in the
 
 ## Chart changes
 
-- Update UI/API/ELS images and the AKS, Front Door and Marketplace example pins to **6.1.3**.
-- Update the default image assertions in `tests/helm/marketplace-images.sh`.
+- Update UI/API/ELS images and the AKS and Front Door example pins to **6.1.3**.
 - Infrastructure dependencies, configuration fields, templates and initialization scripts remain unchanged.
 
 ## New optional application settings
@@ -42,8 +41,8 @@ for the API setting.
 - No breaking configuration changes or database migration are required when upgrading from
   Chart 0.10.5 / FeatBit 6.1.2. The upstream 6.1.2...6.1.3 comparison contains no database schema
   or initialization script changes.
-- Explicit UI/API/ELS image overrides (including `global.azure.images.<ui|api|els>.tag`) must also
-  select `6.1.3`; `appVersion` alone does not select the images.
+- Explicit UI/API/ELS image overrides must also select `6.1.3`; `appVersion` alone does not select
+  the images.
 - Do not upgrade with `--reuse-values` alone: it keeps chart 0.10.5's default image tags, so the
   UI/API/ELS pods stay on `6.1.2`. Pass all the values you installed with instead, or add
   `--set ui.image.tag=6.1.3 --set api.image.tag=6.1.3 --set els.image.tag=6.1.3`.
