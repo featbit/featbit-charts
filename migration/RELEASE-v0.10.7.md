@@ -7,8 +7,7 @@ Application features, bug fixes and security changes are covered in the
 
 ## Chart changes
 
-- Update UI/API/ELS images and the AKS, Front Door and Marketplace example pins to **6.1.4**.
-- Update the default image assertions in `tests/helm/marketplace-images.sh`.
+- Update UI/API/ELS images and the AKS and Front Door example pins to **6.1.4**.
 - Infrastructure dependencies, configuration fields, templates and initialization scripts remain unchanged.
 
 ## Important notes
@@ -37,16 +36,11 @@ Application features, bug fixes and security changes are covered in the
   [Semantic version comparisons](https://docs.featbit.co/feature-flags/targeting-users-with-flags/targeting-rules#semantic-version-comparisons).
 - The Workspace/Usage dashboard shows **Client-Side Users** (End Users reported by Client SDKs only)
   instead of **Unique Users** ([featbit/featbit#1107](https://github.com/featbit/featbit/pull/1107)).
-- Explicit UI/API/ELS image overrides (including `global.azure.images.<ui|api|els>.tag`) must also
-  select `6.1.4`; `appVersion` alone does not select the images.
+- Explicit UI/API/ELS image overrides must also select `6.1.4`; `appVersion` alone does not select
+  the images.
 - Do not upgrade with `--reuse-values` alone: it keeps chart 0.10.6's default image tags, so the
   UI/API/ELS pods stay on `6.1.3`. Pass all the values you installed with instead, or add
   `--set ui.image.tag=6.1.4 --set api.image.tag=6.1.4 --set els.image.tag=6.1.4`.
-  `global.azure.images.<ui|api|els>` takes precedence over `<ui|api|els>.image.tag`, so Azure
-  Marketplace installs that set `global.azure.images` must instead add
-  `--set global.azure.images.ui.tag=6.1.4 --set global.azure.images.api.tag=6.1.4 --set global.azure.images.els.tag=6.1.4`.
-  Use these flags only for installs that already set the full `global.azure.images` entries: a
-  partial entry (a tag without `registry` and `image`) breaks the image reference.
 
 ## Upgrade
 
