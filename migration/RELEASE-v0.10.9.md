@@ -2,6 +2,13 @@
 
 Previous release: **Chart 0.10.8 / FeatBit 6.1.5**.
 
+> [!WARNING]
+> **Breaking change for Redis Cluster deployments.** Values that worked with chart 0.10.7
+> can leave new API and ELS pods unready and stall the upgrade. This behavior began in
+> chart 0.10.8 (FeatBit 6.1.5) and continues in 0.10.9 (6.1.6).
+> Review [Redis Cluster readiness](#redis-cluster-readiness) before upgrading.
+> The bundled standalone Redis is unaffected.
+
 Application features, bug fixes and security changes are covered in the
 [FeatBit v6.1.6 release notes](https://github.com/featbit/featbit/releases/tag/6.1.6).
 
@@ -12,7 +19,7 @@ Application features, bug fixes and security changes are covered in the
 ## Important notes
 
 - Upgrading from Chart 0.10.8 / FeatBit 6.1.5 requires no database migration or infrastructure
-  upgrade. If you use Redis Cluster, review the [readiness check](#redis-cluster-readiness) below.
+  upgrade.
 - If you provision members through the API, check your scripts. The initial password is now returned
   only once, as `data.initialPassword` in the `POST /api/v1/members/add` response, where `data` was
   previously a boolean. The member list and detail endpoints no longer return it. Avoid logging that
@@ -20,21 +27,23 @@ Application features, bug fixes and security changes are covered in the
 - If you pin images or use `--reuse-values`, set `ui.image.tag`, `api.image.tag` and `els.image.tag`
   to `6.1.6`. Changing `appVersion` alone leaves existing image overrides in place.
 
-## Redis Cluster readiness
+## Breaking changes
 
-**The bundled standalone Redis needs no change.** API and ELS use `PING` for standalone
-Redis. Leave `allowAdmin` disabled for this setup, including local Docker Desktop Kubernetes.
+### Redis Cluster readiness
 
 When the Redis client detects a cluster, even through a single endpoint, the API and ELS
-readiness checks run `CLUSTER INFO`. The client used in FeatBit 6.1.5 and 6.1.6 can block
-this command. New pods may stay `Running` but `0/1` ready, with HTTP 503 responses from
+readiness checks run `CLUSTER INFO`. Starting with FeatBit 6.1.5, the updated Redis client
+blocks this command by default. New pods may stay `Running` but `0/1` ready, with HTTP 503 responses from
 `/health/readiness`. Check the new pods' logs for the following exception.
 
 ```text
 StackExchange.Redis.RedisCommandException: This operation is not available unless admin mode is enabled: CLUSTER
 ```
 
-### Temporary workaround for Chart 0.10.9
+API and ELS use `PING` for standalone Redis. Leave `allowAdmin` disabled for this setup,
+including the default local Docker Desktop Kubernetes deployment.
+
+#### Temporary workaround for Chart 0.10.9
 
 If you see this error and your Redis service permits `CLUSTER INFO`, append
 `,allowAdmin=true` to the existing `host:port` **inside the same quoted string**.
