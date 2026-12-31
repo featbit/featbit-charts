@@ -419,13 +419,19 @@ kubectl port-forward service/featbit-els 5100:5100 [--namespace <your-name-space
 
 ## Migration and Upgrades
 
+> [!WARNING]
+> **Breaking change for Redis Cluster deployments in charts 0.10.8 and 0.10.9.**
+> With the same values that worked on 0.10.7, new API and ELS pods can fail readiness
+> and stall the rollout. Review the [Redis Cluster checks and workaround](./migration/RELEASE-v0.10.9.md#redis-cluster-readiness)
+> before upgrading. The bundled standalone Redis needs no change.
+
 **Chart v0.10.9 / FeatBit v6.1.6**: See the [release notes](./migration/RELEASE-v0.10.9.md).
-No configuration change or database migration is required when upgrading from Chart 0.10.8.
+No database migration is required when upgrading from Chart 0.10.8.
 Scripts that read `initialPassword` from the member list or detail API must read it from the
 `POST /api/v1/members/add` response instead.
 
 **Chart v0.10.8 / FeatBit v6.1.5**: See the [release notes](./migration/RELEASE-v0.10.8.md).
-No configuration change or database migration is required when upgrading from Chart 0.10.7.
+No database migration is required when upgrading from Chart 0.10.7.
 
 **Chart v0.10.7 / FeatBit v6.1.4**: See the [release notes](./migration/RELEASE-v0.10.7.md).
 No configuration change or database migration is required when upgrading from Chart 0.10.6.
